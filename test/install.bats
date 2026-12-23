@@ -229,7 +229,7 @@ find_dict_locale() {
   printf 'stale\n' >"$stale"
   manifest="$XDG_STATE_HOME/bebash/install-manifest"
   printf '%s\n' "$stale" >>"$manifest"
-  LC_ALL=C sort -u -- "$manifest" -o "$manifest"
+  LC_ALL=C sort -u -o "$manifest" -- "$manifest"
 
   LC_ALL="$dict" run_install
   assert_success
