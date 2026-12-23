@@ -12,8 +12,8 @@
 #     -> promote: fast-forwards master onto the tag (ancestry-checked, ff-only)
 #                 so master stays written ONLY by CI (ADR-0015).
 # There is no package registry and no OIDC/Trusted-Publishing to a registry:
-# the tag + GitHub Release is the release. Distribution channels (install.sh,
-# AUR, OBS) key off the signed tag and are added later.
+# the tag + GitHub Release is the release. nix/package.nix builds any commit.
+# Other distribution channels (AUR, OBS) key off the signed tag and come later.
 name: release
 
 on:

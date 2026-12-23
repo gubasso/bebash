@@ -15,17 +15,13 @@ default:
 
 # Host tools. host-requirements.toml declares them. Each recipe checks the
 # ones it runs in its first line, with `exobrain host-check`, which names each
-# missing tool and each version that misses its requirement. There is no global
-# check, because `install` and `uninstall` serve users who have neither nix,
-# prek, nor exobrain.
+# missing tool and each version that misses its requirement. No recipe
+# installs bebash: nix/package.nix is the install (ADR-0037).
 
-# Install bebash for the current user (or system paths under root).
-install:
-	./install.sh
-
-# Remove bebash using the recorded install manifest.
-uninstall:
-	./uninstall.sh
+# Build the package of bebash into ./result.
+build:
+	exobrain host-check nix
+	nix build .#bebash
 
 # Lint: the pre-commit stage, the hooks of the CI job `lint`. It runs
 # every lint hook and the bats unit tests.

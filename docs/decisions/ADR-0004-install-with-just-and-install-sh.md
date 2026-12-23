@@ -30,5 +30,5 @@ owns the real mechanics (copy payload, symlink, write manifest).
 
 ## Status
 
-Accepted — enacted by `justfile`, `install.sh`, `install-common.sh`,
-`uninstall.sh`.
+Superseded by [ADR-0037](ADR-0037-nix-package-replaces-the-install-script.md): the Nix
+package `nix/package.nix` replaced `install.sh`, `install-common.sh`, and `uninstall.sh`.

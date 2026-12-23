@@ -2,11 +2,11 @@
 
 A self-contained, XDG-friendly **Bash framework** — fish-style lazy-autoloaded
 functions, a small generic `rc.d` startup lane, and a split human/machine output
-layer — that **also** ships a small `bebash` management CLI. Clone it, run
-`just install`, and layer your own functions and config on top without forking.
+layer — that **also** ships a small `bebash` management CLI. Install it as a Nix
+package, and layer your own functions and config on top without forking.
 
 > Status: implementation in progress. The [`docs/`](docs/) shelf is the
-> specification that drives the runtime, CLI, installer, and tests.
+> specification that drives the runtime, CLI, package, and tests.
 
 ## Why
 
@@ -22,26 +22,39 @@ layer — that **also** ships a small `bebash` management CLI. Clone it, run
 
 ## Install
 
-```bash
-git clone https://github.com/gubasso/bebash
-cd bebash
-just install
-```
-
-The installer copies the payload to `$PREFIX/lib/bebash/`, symlinks the CLI into
-`$PREFIX/bin`, installs completion and the man page under XDG data paths, records
-a manifest, and leaves your overlay intact. It also adds one guarded line to
-your `~/.bashrc` (inside an idempotent marker block, never a blind append):
+bebash installs as a Nix package
+([ADR-0037](docs/decisions/ADR-0037-nix-package-replaces-the-install-script.md)).
+Install it from the flake, or build `nix/package.nix` from a pin of this
+repository in your host configuration:
 
 ```bash
-# >>> bebash >>>
-[[ $- == *i* ]] && [[ -r "/home/me/.local/lib/bebash/init.bash" ]] &&
-  source "/home/me/.local/lib/bebash/init.bash"
-# <<< bebash <<<
+nix profile install github:gubasso/bebash
 ```
 
-The installer writes the actual resolved payload path for your machine, not the
-sample `/home/me/...` path. Open a new shell and your functions are available.
+```nix
+bebash = pkgs.callPackage "${bebash-src}/nix/package.nix" { };
+```
+
+The package puts `bebash` and the `bebash-cmd` command shim on your `PATH`, and
+the payload in `lib/bebash/` of the package. It writes no file of yours.
+
+### Shell integration (manual — one writer per file)
+
+The package **never edits your `~/.bashrc`**: that is user-authored config
+([ADR-0033](docs/decisions/ADR-0033-installer-never-mutates-user-shell-config.md)).
+Wire it yourself, or let your config manager (Home Manager, stow, chezmoi) own
+it. Add this near the **top** of your interactive shell rc, **before** your
+personal config, so your settings override bebash defaults. `$BEBASH_PKG` is the
+output path of the package:
+
+```bash
+[[ $- == *i* ]] && [[ -r "$BEBASH_PKG/lib/bebash/init.bash" ]] &&
+  source "$BEBASH_PKG/lib/bebash/init.bash"
+```
+
+Open a new interactive shell and your functions are available. To run overlay
+commands from non-interactive launchers, link each name to `bebash-cmd`. See
+[docs/guides/installing-bebash.md](docs/guides/installing-bebash.md).
 
 ## Documentation
 
