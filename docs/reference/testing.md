@@ -13,11 +13,15 @@ test/
 │   ├── bats-file/           # vendored
 │   └── common-setup.bash
 ├── fn_<name>.bats           # library-function tests
-└── cmd_<name>.bats          # CLI-subcommand tests
+├── cmd_<name>.bats          # CLI-subcommand tests
+└── package.bats             # integration: the built Nix package
 ```
 
 Naming distinguishes the two surfaces: `fn_*` exercises `functions/`,
 `cmd_*` exercises the `bebash` CLI. One test file per public function/command.
+`package.bats` carries `# bats file_tags=integration`, so it runs at pre-push
+only. It builds `nix/package.nix` and runs the CLI, the shim, and `init.bash`
+from the output.
 
 ## `common-setup.bash`
 
@@ -31,6 +35,9 @@ _common_setup() {
   local git_env_vars=()
   mapfile -t git_env_vars < <(git rev-parse --local-env-vars 2>/dev/null || :)
   ((${#git_env_vars[@]})) && unset "${git_env_vars[@]}"
+  # Ignore the global and system git configuration: a hook that it declares,
+  # such as a commit-msg check, would refuse the commits of a fixture repo.
+  export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
   PATH="${BATS_TEST_DIRNAME}/../bin:$PATH"
 }
@@ -39,7 +46,8 @@ _common_setup() {
 The git-env sanitization is essential: git hooks export `GIT_DIR`,
 `GIT_INDEX_FILE`, etc. into the hook process, which otherwise leak into tests run
 from pre-commit and make them fail. `git rev-parse --local-env-vars` is git's own
-authoritative list.
+authoritative list. The global and system git configuration can declare hooks
+too, so the setup ignores both.
 
 ## A test
 
