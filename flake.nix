@@ -1,5 +1,5 @@
 {
-  description = "bebash dev shell";
+  description = "bebash: a Bash framework and its management CLI";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -76,7 +76,13 @@
           };
       in
       {
-        packages = pkgs.lib.mapAttrs' (
+        # The package of bebash. A consumer that pins this repository as a
+        # non-flake source builds the same file with `pkgs.callPackage`.
+        packages = {
+          default = self.packages.${system}.bebash;
+          bebash = pkgs.callPackage ./nix/package.nix { };
+        }
+        // pkgs.lib.mapAttrs' (
           name: spec: pkgs.lib.nameValuePair "bats-bash-${name}" (mkBatsOn (mkBash spec))
         ) bashMatrix;
 
