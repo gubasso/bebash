@@ -1,5 +1,5 @@
 # Justfile — bebash task runner.
-# Recipes are thin: linters and tests run through pre-commit (never invoked
+# Recipes are thin: linters and tests run through the hook runner prek (never invoked
 # directly), and dev tooling runs inside the pinned Nix devShell (flake.nix).
 # Indentation is TAB (see .editorconfig [justfile]).
 
@@ -13,6 +13,12 @@ version := `{ cat VERSION 2>/dev/null || git describe --tags --dirty --always 2>
 default:
 	@just --list
 
+# Host tools. host-requirements.toml declares them. Each recipe checks the
+# ones it runs in its first line, with `exobrain host-check`, which names each
+# missing tool and each version that misses its requirement. There is no global
+# check, because `install` and `uninstall` serve users who have neither nix,
+# prek, nor exobrain.
+
 # Install bebash for the current user (or system paths under root).
 install:
 	./install.sh
@@ -21,17 +27,21 @@ install:
 uninstall:
 	./uninstall.sh
 
-# Lint: shellcheck + shfmt + markdown, all via pre-commit.
+# Lint: the pre-commit stage, the hooks of the CI job `lint`. It runs
+# every lint hook and the bats unit tests.
 lint:
-	nix develop --command pre-commit run --all-files
+	exobrain host-check nix prek
+	nix develop --command prek run --all-files
 
-# Test: bats unit + integration, driven through pre-commit stages.
+# Test: the pre-push stage, the hooks of the CI job `test`. It runs the
+# bats integration tests and the whole suite under bash 4.4, 5.0, and 5.2.
 test:
-	nix develop --command pre-commit run test-unit --all-files --hook-stage pre-commit
-	nix develop --command pre-commit run test-integration --all-files --hook-stage pre-push
+	exobrain host-check nix prek
+	nix develop --command prek run --all-files --hook-stage pre-push
 
 # Build the man page from its scdoc source.
 man:
+	exobrain host-check nix
 	nix develop --command sh -c 'scdoc < man/bebash.1.scd > man/bebash.1'
 
 # Bash has no package registry — the signed tag + GitHub Release is the release.
@@ -40,6 +50,7 @@ man:
 # entries; `gzip -n` drops the gzip timestamp, so the tarball is reproducible.
 # Distribution: reproducible tarball + sha256sum for the GitHub Release.
 dist:
+	exobrain host-check git
 	mkdir -p dist
 	git archive --format=tar --prefix=bebash-{{version}}/ HEAD \
 		| gzip -n > dist/bebash-{{version}}.tar.gz
@@ -50,10 +61,16 @@ dist:
 # the bare VERSION, commits, and cuts a SIGNED annotated v* tag. The final
 # `git push --follow-tags` is left to you (confirm before CI publishes).
 # The committed VERSION is the authoring source of truth; the tag mirrors it.
+# The recipe stops at the first failed step, so a failed commit cuts no tag.
+# It stages CHANGELOG.md by name because the first release creates it.
 release:
+	#!/usr/bin/env bash
+	set -euo pipefail
+	exobrain host-check nix git
 	nix develop --command git-cliff --bump -o CHANGELOG.md
 	nix develop --command sh -c 'printf "%s\n" "$(git-cliff --bumped-version)" | sed "s/^v//" > VERSION'
-	@new="v$(cat VERSION)"; \
-		git commit -am "chore(release): $new"; \
-		git tag -s "$new" -m "$new"; \
-		echo "Tagged $new. Now run: git push --follow-tags"
+	new="v$(cat VERSION)"
+	git add CHANGELOG.md VERSION
+	git commit -m "chore(release): $new"
+	git tag -s "$new" -m "$new"
+	echo "Tagged $new. Now run: git push --follow-tags"

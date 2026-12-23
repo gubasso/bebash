@@ -66,6 +66,10 @@ Everything lives in [`docs/`](docs/README.md), organized by
 
 Coding agents: start at [`docs/AGENTS.md`](docs/AGENTS.md).
 
+## Develop
+
+[`host-requirements.toml`](host-requirements.toml) lists the tools that the host supplies. Each `just` recipe checks the ones it runs with `exobrain host-check` and halts where one is missing. The git hooks run through prek on the host. Install the missing tool on the host, then run the recipe again. [`docs/reference/tooling.md`](docs/reference/tooling.md) owns the rest of the development setup.
+
 ## License
 
 See [LICENSE](LICENSE).

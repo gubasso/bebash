@@ -8,9 +8,9 @@ support/assert/file helper libraries and a hermetic git environment.
 ```text
 test/
 ├── test_helper/
-│   ├── bats-support/        # git submodule
-│   ├── bats-assert/         # git submodule
-│   ├── bats-file/           # git submodule
+│   ├── bats-support/        # vendored
+│   ├── bats-assert/         # vendored
+│   ├── bats-file/           # vendored
 │   └── common-setup.bash
 ├── fn_<name>.bats           # library-function tests
 └── cmd_<name>.bats          # CLI-subcommand tests
@@ -66,12 +66,13 @@ setup() {
 
 ## Running
 
-Via `just` (which drives pre-commit stages):
+Via `just`, which runs the hook stages through prek:
 
 ```bash
-just test         # unit + integration
-just lint         # shellcheck + shfmt + markdown
+just lint         # pre-commit stage: every lint hook + unit tests
+just test         # pre-push stage: integration + whole suite on bash 4.4/5.0/5.2
 ```
 
-CI runs the suite across bash `4.4`, `5.0`, `5.2` with `submodules: recursive`.
-See [tooling.md](tooling.md).
+The pre-push hook `test-bash-versions` runs the whole suite under bash `4.4`,
+`5.0`, and `5.2`. CI runs the same two stages.
+See [tooling.md](tooling.md#hook-stages-and-ci).

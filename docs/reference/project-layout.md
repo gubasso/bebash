@@ -33,7 +33,7 @@ bebash/
 ├── man/
 │   └── bebash.1.scd            # scdoc source → bebash.1
 ├── test/
-│   ├── test_helper/            # bats-support / bats-assert / bats-file submodules
+│   ├── test_helper/            # bats-support / bats-assert / bats-file, vendored
 │   │   └── common-setup.bash
 │   ├── cmd_*.bats              # CLI subcommand tests
 │   └── fn_*.bats               # library function tests
@@ -43,8 +43,11 @@ bebash/
 ├── install-common.sh           # sourced by install.sh / uninstall.sh (shared helpers)
 ├── uninstall.sh                # executed uninstaller (reads the manifest)
 ├── cliff.toml                  # git-cliff changelog config
-├── .shellcheckrc · .editorconfig · .pre-commit-config.yaml
+├── .shellcheckrc · .editorconfig
+├── .pre-commit-config.yaml     # prek hooks (the host supplies prek)
+├── host-requirements.toml      # host tools: exobrain, git, nix, prek
 ├── flake.nix · flake.lock      # Nix dev shell (optional)
+├── .envrc                      # direnv: the dev shell + exobrain warnings
 ├── LICENSE · README.md
 ├── VERSION                     # committed X.Y.Z; authoring source of truth
 └── .github/workflows/          # CI + tag-triggered release (git-cliff)
