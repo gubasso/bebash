@@ -22,14 +22,13 @@ The contract a piece of bebash code follows. Sits on top of
   `# shellcheck shell=bash`). This covers everything under `lib/`, including the
   CLI machinery `core.bash` and `loader.bash`, and the CLI handlers
   `libexec/commands/cmd_*.bash`.
-- **Executed** top-level scripts → `.sh` (`install.sh`, `uninstall.sh`, and their
-  sourced helper `install-common.sh`, which stays in that family).
+- **Executed** top-level scripts → `.sh`. The repository ships none today.
 - The CLI entry point `bin/bebash` has no extension (it is the command name).
 
 ## File header
 
 - Sourced files: line 1 `# shellcheck shell=bash`; line 2 `: 'desc: …'`.
-- Executables (`bin/bebash`, `install*.sh`, `uninstall.sh`): `#!/usr/bin/env bash`
+- Executables (`bin/bebash`, `bin/bebash-cmd`): `#!/usr/bin/env bash`
   + strict mode.
 - One public function per file; filename == the public name.
 - A lazily-sourced lib guards itself with `__bebash_<libname>_loaded` (mandatory

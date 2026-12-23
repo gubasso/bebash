@@ -6,7 +6,7 @@ directly.
 
 ## Strict mode
 
-Executable scripts (`bin/bebash`, `install*.sh`) open with:
+Executable scripts (`bin/bebash`, `bin/bebash-cmd`) open with:
 
 ```bash
 set -euo pipefail
@@ -48,8 +48,7 @@ only; repository-owned payload lint remains gated by `just lint`.
 Hook types installed: `pre-commit`, `commit-msg`, `pre-push`
 (`default_install_hook_types`). The shell file set (referenced as *shell files*
 below) is `bin/*`, `lib/**/*.bash`, `libexec/**/*.bash`,
-`functions/**/*.bash`, `rc.d/**/*.bash`, `install*.sh`, `uninstall.sh`, and
-`test/**/*.bash`.
+`functions/**/*.bash`, `rc.d/**/*.bash`, and `test/**/*.bash`.
 
 | Hook                 | Tool                 | Scope                              |
 | -------------------- | -------------------- | ---------------------------------- |
@@ -63,7 +62,7 @@ below) is `bin/*`, `lib/**/*.bash`, `libexec/**/*.bash`,
 | shellcheck           | shellcheck-py (`-x`) | shell files                        |
 | shfmt                | pre-commit-shfmt     | shell files                        |
 | shellharden          | local (system)       | shell files (`--replace`, auto-quote) |
-| bashate              | openstack/bashate    | executable scripts only — `bin/bebash`, `install*.sh`, `uninstall.sh` (`-i E003,E006`; sourced libs carry no shebang, so bashate does not run over them) |
+| bashate              | openstack/bashate    | executable scripts only — `bin/bebash` (`-i E003,E006`; sourced libs carry no shebang, so bashate does not run over them) |
 | gitleaks             | gitleaks             | repo secret scan (pre-commit stage) |
 | typos                | crate-ci/typos       | all except the generated files (report-only; allowlist and exclusions in `_typos.toml`) |
 | committed            | crate-ci/committed   | commit-msg — Conventional Commits (ADR-0013); config `committed.toml` |

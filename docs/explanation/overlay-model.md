@@ -8,10 +8,10 @@ exact directory map and load order see
 
 bebash separates what it ships from what you add:
 
-- **Payload** — the shipped base, installer-owned. Lives at `$PREFIX/lib/bebash/`
-  (default `~/.local/lib/bebash/`). Re-installing **clobbers** it: it is meant to
-  be replaced wholesale on upgrade. You never edit it.
-- **Overlay** — your personal layer, never touched by the installer, split by XDG
+- **Payload** — the shipped base, package-owned. Lives at `lib/bebash/` of the
+  Nix package, in the read-only store. An upgrade **replaces** it: it is meant to
+  be replaced wholesale. You never edit it.
+- **Overlay** — your personal layer, never touched by the package, split by XDG
   role. Your *code* — `functions/`, `lib/`, `rc.d/`, and standalone `commands/` —
   lives at the XDG data dir `$BEBASH_DATA_DIR`
   (`${BEBASH_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/bebash}`, i.e.

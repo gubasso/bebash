@@ -29,7 +29,7 @@ prints machine-readable data for scripts and agents when *--json* is used.
 
 *path*
 	Print resolved paths in order: *payload*, *config*, *data*, *log*,
-	*manifest*, *completion*, and *man*. With *--json*, emit one object with
+	*completion*, and *man*. With *--json*, emit one object with
 	those keys.
 
 *edit* [*--new*] <function>
@@ -187,7 +187,7 @@ The verifier emits stable codes with severity *ok*, *warn*, or *fail*.
 	Base directory for the user config overlay.
 
 *XDG_STATE_HOME*
-	Base directory for logs and the install manifest.
+	Base directory for logs and the command shim manifest.
 
 *XDG_DATA_HOME*
 	Base directory for the user code overlay and for completion and man page
@@ -218,9 +218,6 @@ The verifier emits stable codes with severity *ok*, *warn*, or *fail*.
 
 *$XDG_STATE_HOME/bebash/bebash.log*
 	Default log file.
-
-*$XDG_STATE_HOME/bebash/install-manifest*
-	Installer manifest path.
 
 *$XDG_DATA_HOME/bash-completion/completions/bebash*
 	Completion install path.

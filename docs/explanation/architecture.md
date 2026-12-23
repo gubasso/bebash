@@ -24,14 +24,14 @@ and shared machinery in `lib/` (helpers, ui, log, loader, autoload registry).
 
 ## The install picture
 
-`just install` copies an immutable **payload** to `$PREFIX/lib/bebash/` and
-installs the CLIs as real executables in `$PREFIX/bin`. Your personal additions live in a separate
+The Nix package `nix/package.nix` holds an immutable **payload** in
+`lib/bebash/` and the CLIs as real executables in `bin/`. Your personal additions live in a separate
 **overlay**, split by XDG role — code at `~/.local/share/bebash/`
 (`$BEBASH_DATA_DIR`), config at `~/.config/bebash/` (`$BEBASH_CONFIG_DIR`) — that
-the installer never touches. The two
-layers are explained in [overlay-model.md](overlay-model.md); the install
-mechanics are in
-[../reference/installer-and-manifest.md](../reference/installer-and-manifest.md).
+the package never touches. The two
+layers are explained in [overlay-model.md](overlay-model.md); the package
+layout is in
+[../reference/package-layout.md](../reference/package-layout.md).
 
 ## The load pipeline
 

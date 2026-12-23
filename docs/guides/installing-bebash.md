@@ -1,68 +1,70 @@
 # Guide: Installing bebash
 
-Get bebash onto a machine and wired into your shell. For the exact paths the
-installer writes and its manifest mechanics, see
-[../reference/installer-and-manifest.md](../reference/installer-and-manifest.md).
+Get bebash onto a machine and wire it into your shell. bebash installs as a Nix package
+([ADR-0037](../decisions/ADR-0037-nix-package-replaces-the-install-script.md)). For the exact files of
+the package, see [../reference/package-layout.md](../reference/package-layout.md).
 
 ## Prerequisites
 
-- `bash` 4.4+ (the framework uses `inherit_errexit`, associative arrays).
-- `git`, `just`.
-- `$PREFIX/bin` on your `PATH` (default `~/.local/bin`) so the `bebash` CLI
-  resolves. Optional tools (`fzf`, `scdoc`, `git-cliff`) enable extra features
-  and are guarded — absence degrades gracefully.
+- Nix with flakes, or a Nix configuration that can pin a source, such as Home Manager.
+- `bash` 4.4 or later in your interactive shell. The framework uses `inherit_errexit` and
+  associative arrays.
+- Optional tools (`fzf`, `scdoc`, `git-cliff`) enable extra features. Each feature checks for its
+  tool, and works without it at a reduced level.
 
 ## Install
 
-```bash
-git clone https://github.com/gubasso/bebash
-cd bebash
-just install
-```
+Pick one of the two forms.
 
-`just install` delegates to `install.sh`, which:
+1. From the flake, into your profile:
 
-1. copies the payload to `$PREFIX/lib/bebash/` (default `~/.local/lib/bebash/`);
-2. installs the `bebash` CLI as a real executable in `$PREFIX/bin`
-   (it self-locates its library root — no symlink into the payload);
-3. installs completion and the man page to their XDG locations;
-4. records every written path in a manifest under `$XDG_STATE_HOME/bebash/`;
-5. links overlay commands into `$PREFIX/bin` via `bebash link-commands` (if any).
+   ```bash
+   nix profile install github:gubasso/bebash
+   ```
 
-It does **not** touch your `~/.bashrc` — shell wiring is a manual step (next
-section). Override the location with `PREFIX=/usr/local just install` (or run as
-root for a system install).
+2. From a host configuration that pins this repository as a plain source (`flake = false`):
 
-## Shell wiring (manual)
+   ```nix
+   bebash = pkgs.callPackage "${bebash-src}/nix/package.nix" { };
+   ```
 
-The installer never edits your shell rc: `~/.bashrc` is user-authored
-configuration, and mutating it at runtime violates one-writer-per-file and breaks
-on a read-only / Home-Manager-managed rc
-([ADR-0033](../decisions/ADR-0033-installer-never-mutates-user-shell-config.md),
-superseding the auto-wiring of
-[ADR-0006](../decisions/ADR-0006-idempotent-bashrc-marker-block.md)/[ADR-0019](../decisions/ADR-0019-payload-init-shell-wiring-and-bebash-lib-root.md)).
+   Add `bebash` to `home.packages` or to `environment.systemPackages`. To get the latest version,
+   update the pin.
 
-Add this line yourself — or let your config manager (Home Manager, stow, chezmoi)
-own it. Put it near the **top** of your interactive shell rc, **before** your
-personal config, so your own settings can override bebash defaults:
+Both forms put `bebash` and `bebash-cmd` on your `PATH`.
+
+## Shell wiring
+
+The package never edits your shell rc. `~/.bashrc` is user-authored configuration, and one writer
+owns each file ([ADR-0033](../decisions/ADR-0033-installer-never-mutates-user-shell-config.md)).
+Add the source line yourself, or let your configuration manager own it, for example with
+`programs.bash.initExtra` in Home Manager. Put it near the top of your interactive shell rc, before
+your personal configuration, so your own settings can override the bebash defaults:
 
 ```bash
-[[ $- == *i* ]] && [[ -r "$HOME/.local/lib/bebash/init.bash" ]] &&
-  source "$HOME/.local/lib/bebash/init.bash"
+[[ $- == *i* ]] && [[ -r "$BEBASH_PKG/lib/bebash/init.bash" ]] &&
+  source "$BEBASH_PKG/lib/bebash/init.bash"
 ```
 
-Use the resolved payload `init.bash` path the installer prints (default
-`$HOME/.local/lib/bebash/init.bash`). The `[[ $- == *i* ]]` guard keeps
-non-interactive shells from paying for it; the `-r` guard makes the line inert if
-bebash is ever removed.
+Replace `$BEBASH_PKG` with the output path of the package. In a Nix expression, that is
+`${bebash}`. In a profile install, it is `$HOME/.nix-profile`. The `[[ $- == *i* ]]` guard keeps
+non-interactive shells fast. The `-r` guard makes the line inert after you remove bebash.
 
-> **Nix / Home Manager users:** wire the source line declaratively (e.g.
-> `programs.bash.initExtra` or a `~/.bashrc` rendered by your config), positioned
-> early. Do not rely on the installer — it deliberately writes nothing here.
+## Overlay commands on PATH
+
+Each executable file in `$BEBASH_DATA_DIR/commands/` can run as its own command through the
+`bebash-cmd` shim. Link each name to the shim in your configuration, for example in Home Manager:
+
+```nix
+home.file.".local/bin/ssh-load".source = "${bebash}/bin/bebash-cmd";
+```
+
+`bebash link-commands` writes the same links next to `bebash-cmd`. That folder is read-only in the
+Nix store, so a Nix install links the commands in its configuration instead.
 
 ## Activate
 
-Open a new interactive shell (or re-source your rc). Then:
+Open a new interactive shell. Then run:
 
 ```bash
 bebash doctor      # health check: paths, versions, overlay status
@@ -78,20 +80,12 @@ Scaffold your personal layer at `~/.config/bebash/`:
 bebash init --non-interactive
 ```
 
-Then add your own functions and config as described in
+Then add your own functions and configuration as described in
 [creating-a-user-overlay.md](creating-a-user-overlay.md).
 
 ## Uninstall
 
-```bash
-just uninstall
-```
-
-This reads the manifest, removes only the files bebash installed, and prunes empty
-dirs. It does **not** touch your `~/.bashrc` (it never wrote there) — remove the
-source line yourself if you added it. Your overlay at `~/.config/bebash/` is left
-untouched. Run it with the same `PREFIX`/`XDG_*` you installed with — the
-uninstaller refuses to run if the manifest paths don't match, to avoid orphaning
-files.
+Remove the package from your profile or your configuration, then remove the source line and the
+command links. Your overlay at `~/.config/bebash/` and `~/.local/share/bebash/` stays.
 
 `dots` is now maintained as a standalone project for dotfiles management; bebash no longer installs it.

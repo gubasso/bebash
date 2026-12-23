@@ -12,17 +12,17 @@ bebash is XDG-first; it never uses `~/.bebash/`. Defaults follow the
 | ------------------ | ----------------- | ------------------------------------------- |
 | User config        | `XDG_CONFIG_HOME` | `~/.config/bebash/`                         |
 | User code/data     | `XDG_DATA_HOME`   | `~/.local/share/bebash/`                    |
-| Shipped payload    | `PREFIX`          | `~/.local/lib/bebash/` (`$PREFIX/lib/bebash`) |
-| CLI on PATH        | `PREFIX`          | `~/.local/bin/bebash`                       |
-| State (logs, manifest) | `XDG_STATE_HOME` | `~/.local/state/bebash/`                 |
+| Shipped payload    | (package)         | `$BEBASH_PKG/lib/bebash/` (`$BEBASH_LIB`)   |
+| CLI on PATH        | (package)         | `$BEBASH_PKG/bin/bebash`                    |
+| State (logs, command shim manifest) | `XDG_STATE_HOME` | `~/.local/state/bebash/` |
 | Cache (autoload index) | `XDG_CACHE_HOME` | `~/.cache/bebash/`                       |
-| Data (completion)  | `XDG_DATA_HOME`   | `~/.local/share/bash-completion/completions/` |
+| Completion         | (package)         | `$BEBASH_PKG/share/bash-completion/completions/` |
 
 Runtime resolution: `init.bash` sets `BEBASH_LIB` (payload root),
 `BEBASH_CONFIG_DIR` (config root), and `BEBASH_DATA_DIR` (user code/data root).
 Layout details:
 [overlay-precedence.md](overlay-precedence.md),
-[installer-and-manifest.md](installer-and-manifest.md).
+[package-layout.md](package-layout.md).
 
 ## Config precedence
 

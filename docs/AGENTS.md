@@ -11,7 +11,7 @@ distilled-from:
   - https://keepachangelog.com/
   - https://github.com/googleapis/release-please
   - https://git-cliff.org/
-last-synced: 2026-07-08
+last-synced: 2026-12-23
 source-files:
   - README.md
   - explanation/architecture.md
@@ -32,7 +32,7 @@ source-files:
   - reference/exit-codes.md
   - reference/config-and-xdg.md
   - reference/cli-conventions.md
-  - reference/installer-and-manifest.md
+  - reference/package-layout.md
   - reference/overlay-precedence.md
   - reference/release-workflow.md
   - reference/privacy-tiers.md
@@ -72,6 +72,7 @@ source-files:
   - decisions/ADR-0029-agent-discoverability-via-cli-no-docs-copy.md
   - decisions/ADR-0030-defer-bebash-skills.md
   - decisions/ADR-0036-hooks-hold-every-ci-check.md
+  - decisions/ADR-0037-nix-package-replaces-the-install-script.md
 token-estimate: 24000
 ---
 
@@ -87,8 +88,8 @@ ADR discipline, lint/test, commit and branch rules), the repo-root
 
 bebash is a public, XDG-friendly Bash **framework** (lazy-autoloaded functions +
 `rc.d` modules + a split `__ui_*`/`__log_*` output layer) that **also** ships a
-small `bebash` management CLI. Installed by cloning the repo and running
-`just install`; users layer their own functions/config on top via an overlay
+small `bebash` management CLI. Installed as the Nix package
+`nix/package.nix`; users layer their own functions/config on top via an overlay
 directory. These docs are the design + spec that drive the implementation.
 
 ## Key points by zone
@@ -101,7 +102,7 @@ directory. These docs are the design + spec that drive the implementation.
   add a CLI subcommand, cut a release.
 - **reference/** — the specs (exact tables, signatures, step sequences): project
   layout, module/loader, `ui`/`log` APIs, output channels, exit codes, config +
-  XDG, CLI conventions, installer + manifest, overlay precedence, release
+  XDG, CLI conventions, package layout, overlay precedence, release
   workflow, privacy tiers, testing, tooling, conventions, inspiration projects.
 - **decisions/** — 31 lean ADRs (`ADR-NNNN-slug.md`, ≤350 words, never deleted).
 
@@ -117,7 +118,7 @@ directory. These docs are the design + spec that drive the implementation.
 | `__log_*` API + logfmt      | reference/log-api.md                    |
 | Exit codes / err.kind       | reference/exit-codes.md                 |
 | XDG paths + config layers   | reference/config-and-xdg.md             |
-| Installer + manifest        | reference/installer-and-manifest.md     |
+| Package layout              | reference/package-layout.md             |
 | Release flow                | reference/release-workflow.md           |
 | Which functions ship        | reference/privacy-tiers.md              |
 

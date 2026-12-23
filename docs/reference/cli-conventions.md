@@ -10,7 +10,7 @@ The contract for the `bebash` management CLI (the secondary surface —
   structure, and user shellcheck/shfmt when present.
 - `bebash list` — List available functions with their `desc:`
   descriptions.
-- `bebash path` — Print resolved paths (payload, config, data, log, manifest).
+- `bebash path` — Print resolved paths (payload, config, data, log, completion, man).
 - `bebash edit <fn>` — Open a function in `$EDITOR` (`--new <name>`
   scaffolds one).
 - `bebash init` — Scaffold user config and data roots, including dotfiles/custom
@@ -49,7 +49,7 @@ verbs normalize `-` to `_` for the file and function name.
 ### `path`
 
 - stdout: resolved paths, one `key=value` per line: `payload`, `config`,
-  `data`, `log`, `manifest`, `completion`, `man`. `--json` emits an object.
+  `data`, `log`, `completion`, `man`. `--json` emits an object.
 - Failure → exit: `0`.
 
 ### `edit <fn>`
@@ -89,7 +89,10 @@ verbs normalize `-` to `_` for the file and function name.
   `bebash-cmd`, and records managed links in
   `$(__bebash_state_dir)/commands-manifest`. Existing non-links and foreign
   symlinks are left untouched. `--dry-run` reports without changing files;
-  `--prune-only` removes stale managed links without creating new ones.
+  `--prune-only` removes stale managed links without creating new ones. The
+  Nix package keeps `$__BEBASH_BIN_DIR` in the read-only store, so a Nix
+  install links the commands in its configuration instead
+  ([package-layout.md](package-layout.md#what-the-consumer-wires)).
 - Failure → exit: `2` for usage errors; `70` when the launcher/bindir context is
   unavailable.
 

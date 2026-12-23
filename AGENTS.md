@@ -9,7 +9,7 @@ specs, which live in the [`docs/`](docs/README.md) shelf.
 
 bebash is a self-contained, XDG-friendly Bash **framework** (lazy-autoloaded functions + `rc.d`
 modules + a split `__ui_*`/`__log_*` output layer) that **also** ships a small `bebash` management
-CLI. Cloned and installed with `just install`; users layer their own functions and config on top
+CLI. Installed as the Nix package `nix/package.nix`; users layer their own functions and config on top
 via an overlay directory.
 
 ## Entry point
@@ -17,7 +17,7 @@ via an overlay directory.
 Start at [`docs/AGENTS.md`](docs/AGENTS.md) — the docs digest that **maps** the shelf — then read
 the `docs/` zone that owns the change. The digest does not restate the zones; **when the digest and
 a zone file disagree, the zone file wins.** `docs/` is the design + spec source of truth that drives
-the runtime, CLI, installer, and tests.
+the runtime, CLI, package, and tests.
 
 ## Working Conventions
 

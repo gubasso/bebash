@@ -41,7 +41,9 @@ bebash owns this lane in two ways:
   interactive shell init.
 - `bebash link-commands` links executable overlay commands into the bebash
   bindir through the self-locating `bebash-cmd` shim, so non-interactive
-  launchers can resolve the same commands.
+  launchers can resolve the same commands. A Nix install makes the same links
+  in its configuration, because the store is read-only
+  ([package-layout.md](../reference/package-layout.md#what-the-consumer-wires)).
 
 A bebash-aware command reaches the framework's functions, libraries, and
 environment by sourcing the headless loader:

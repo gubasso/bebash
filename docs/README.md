@@ -2,8 +2,8 @@
 
 The design, specs, and decisions for **bebash**: a self-contained, XDG-friendly
 Bash framework (fish-style lazy-autoloaded functions + a split ui/log output
-layer) that also ships a small `bebash` management CLI, installed with
-`git clone` + `just install`.
+layer) that also ships a small `bebash` management CLI, installed as the Nix
+package `nix/package.nix`.
 
 Organized by [Diátaxis](https://diataxis.fr/) reader need. This page is only an
 index into the zones — it holds no rules of its own. For an agent entry point,
@@ -40,7 +40,7 @@ load [AGENTS.md](AGENTS.md) first, then read the zone that owns the change.
   [cli-conventions](reference/cli-conventions.md) ·
   [overlay-precedence](reference/overlay-precedence.md)
 - Install & release:
-  [installer-and-manifest](reference/installer-and-manifest.md) ·
+  [package-layout](reference/package-layout.md) ·
   [release-workflow](reference/release-workflow.md)
 - Project: [privacy-tiers](reference/privacy-tiers.md) ·
   [testing](reference/testing.md) · [tooling](reference/tooling.md) ·
@@ -54,7 +54,7 @@ Lean ADRs (never deleted; superseded or rejected instead). Template:
 - [ADR-0001 — Extract bebash as a standalone project](decisions/ADR-0001-extract-bebash-as-standalone-project.md)
 - [ADR-0002 — Name the project `bebash`](decisions/ADR-0002-name-bebash.md)
 - [ADR-0003 — Dual nature: sourced framework + management CLI](decisions/ADR-0003-dual-nature-framework-and-cli.md)
-- [ADR-0004 — Install with `just` + `install.sh`](decisions/ADR-0004-install-with-just-and-install-sh.md)
+- [ADR-0004 — Install with `just` + `install.sh` (superseded by ADR-0037)](decisions/ADR-0004-install-with-just-and-install-sh.md)
 - [ADR-0005 — Payload vs XDG user overlay](decisions/ADR-0005-payload-vs-xdg-user-overlay.md)
 - [ADR-0006 — Idempotent `.bashrc` marker block](decisions/ADR-0006-idempotent-bashrc-marker-block.md)
 - [ADR-0007 — Lazy autoload registry of kinds](decisions/ADR-0007-lazy-autoload-registry-of-kinds.md)
@@ -76,3 +76,4 @@ Lean ADRs (never deleted; superseded or rejected instead). Template:
 - [ADR-0019 — Payload init shell wiring and `BEBASH_LIB` root](decisions/ADR-0019-payload-init-shell-wiring-and-bebash-lib-root.md)
 - [ADR-0020 — The repository is self-contained](decisions/ADR-0020-repository-self-containment.md)
 - [ADR-0035 — Native command artifacts lane](decisions/ADR-0035-native-command-artifacts-lane.md)
+- [ADR-0037 — The Nix package replaces the install script](decisions/ADR-0037-nix-package-replaces-the-install-script.md)

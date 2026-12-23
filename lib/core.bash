@@ -29,10 +29,6 @@ __bebash_xdg_data_home() {
   printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}"
 }
 
-__bebash_manifest_path() {
-  printf '%s/install-manifest\n' "$(__bebash_state_dir)"
-}
-
 __bebash_commands_manifest_path() {
   printf '%s/commands-manifest\n' "$(__bebash_state_dir)"
 }

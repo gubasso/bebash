@@ -31,12 +31,11 @@ bebash::cmd::path() {
     return $?
   }
 
-  local payload config data log manifest completion man
+  local payload config data log completion man
   payload=$BEBASH_LIB
   config=$(__bebash_config_dir)
   data=$(__bebash_user_data_dir)
   log=$(__bebash_log_path)
-  manifest=$(__bebash_manifest_path)
   completion=$(__bebash_completion_path)
   man=$(__bebash_man_path)
 
@@ -46,7 +45,6 @@ bebash::cmd::path() {
     printf '"config":%s,' "$(__bebash_json_string "$config")"
     printf '"data":%s,' "$(__bebash_json_string "$data")"
     printf '"log":%s,' "$(__bebash_json_string "$log")"
-    printf '"manifest":%s,' "$(__bebash_json_string "$manifest")"
     printf '"completion":%s,' "$(__bebash_json_string "$completion")"
     printf '"man":%s' "$(__bebash_json_string "$man")"
     printf '}\n'
@@ -57,7 +55,6 @@ bebash::cmd::path() {
   printf 'config=%s\n' "$config"
   printf 'data=%s\n' "$data"
   printf 'log=%s\n' "$log"
-  printf 'manifest=%s\n' "$manifest"
   printf 'completion=%s\n' "$completion"
   printf 'man=%s\n' "$man"
 }
